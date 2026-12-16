@@ -39,6 +39,7 @@ button{background:#7657e8;color:white;font-weight:bold}
 </main>
 </main>
 <script type="module">
+
 import {createClient} from
 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
@@ -47,37 +48,56 @@ const db=createClient(
 'sb_publishable_3Xpn_6HjgIMil7FMXUtOwg_xQ5fNZQH'
 );
 
-const msg=document.getElementById('msg');
-const email=document.getElementById('email');
-const password=document.getElementById('password');
-
-window.signup=async()=>{
- msg.textContent='جارٍ إنشاء الحساب...';
- const {error}=await db.auth.signUp({
-  email:email.value.trim(),
-  password:password.value
- });
- msg.textContent=error?error.message:'تم إنشاء الحساب. تحقق من بريدك الإلكتروني إذا طُلب ذلك.';
-};
+const msg=document.getElementById('result');
 
 window.login=async()=>{
- msg.textContent='جارٍ تسجيل الدخول...';
- const {data,error}=await db.auth.signInWithPassword({
-  email:email.value.trim(),
-  password:password.value
+ msg.textContent='جارٍ التحقق...';
+ const {error}=await db.auth.signInWithPassword({
+  email:document.getElementById('email').value.trim(),
+  password:document.getElementById('password').value
  });
- msg.textContent=error?error.message:
- 'تم تسجيل الدخول بنجاح: '+data.user.email;
+ if(error){msg.textContent=error.message;return;}
+ await checkAdmin();
+};
+
+async function checkAdmin(){
+ const {data:{user}}=await db.auth.getUser();
+ if(!user)return;
+
+ const {data,error}=await db
+ .from('platform_owners')
+ .select('user_id')
+ .eq('user_id',user.id)
+ .maybeSingle();
+
+ if(error||!data){
+  msg.textContent='الحساب ليس مدير المنصة أو لا توجد صلاحية قراءة.';
+  return;
+ }
+
+ document.getElementById('loginBox').hidden=true;
+ document.getElementById('adminBox').hidden=false;
+ msg.textContent='مرحباً بك في إدارة NOVA School';
+}
+
+window.createSchool=async()=>{
+ const {data,error}=await db.rpc('nova_create_school',{
+  p_name:document.getElementById('schoolName').value.trim(),
+  p_governorate:document.getElementById('governorate').value.trim(),
+  p_address:document.getElementById('address').value.trim(),
+  p_phone:document.getElementById('phone').value.trim()
+ });
+ msg.textContent=error?'خطأ: '+error.message:
+ 'تم إنشاء المدرسة. رقمها: '+data;
 };
 
 window.logout=async()=>{
- const {error}=await db.auth.signOut();
- msg.textContent=error?error.message:'تم تسجيل الخروج';
+ await db.auth.signOut();
+ location.reload();
 };
 
-db.auth.onAuthStateChange((event,session)=>{
- if(session) msg.textContent='مرحباً بك في NOVA School';
-});
-</script>
+const {data:{session}}=await db.auth.getSession();
+if(session)await checkAdmin();
+
 </body>
 </html>
