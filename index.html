@@ -18,13 +18,25 @@ button{background:#7657e8;color:white;font-weight:bold}
 <body>
 <main>
 <h1>NOVA School</h1>
-<p style="text-align:center">منصة المدارس الأهلية العراقية</p>
+<p>لوحة مدير المنصة</p>
+
+<div id="loginBox">
 <input id="email" type="email" placeholder="البريد الإلكتروني">
 <input id="password" type="password" placeholder="كلمة المرور">
-<button onclick="signup()">إنشاء حساب</button>
 <button onclick="login()">تسجيل الدخول</button>
+</div>
+
+<div id="adminBox" hidden>
+<h2>إضافة مدرسة جديدة</h2>
+<input id="schoolName" placeholder="اسم المدرسة">
+<input id="governorate" placeholder="المحافظة">
+<input id="address" placeholder="العنوان">
+<input id="phone" placeholder="رقم الهاتف">
+<button onclick="createSchool()">إنشاء المدرسة</button>
 <button onclick="logout()">تسجيل الخروج</button>
-<p id="msg"></p>
+<p id="result"></p>
+</div>
+</main>
 </main>
 <script type="module">
 import {createClient} from
