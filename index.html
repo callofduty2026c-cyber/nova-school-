@@ -51,6 +51,55 @@ const db=createClient(
 
 const msg=document.getElementById('result');
 
+async function loadSchools(){
+ const box=document.getElementById('schoolsList');
+ box.textContent='جارٍ تحميل المدارس...';
+
+ const {data,error}=await db
+  .from('schools')
+  .select('id,name,governorate,is_active')
+  .order('created_at',{ascending:false});
+
+ if(error){
+  box.textContent='خطأ: '+error.message;
+  return;
+ }
+
+ box.innerHTML='';
+
+ data.forEach(s=>{
+  const item=document.createElement('div');
+  item.style.cssText='background:#24253a;padding:15px;margin:10px 0;border-radius:10px';
+
+  const name=document.createElement('h3');
+  name.textContent=s.name;
+
+  const info=document.createElement('p');
+  info.textContent=s.governorate+' — '+(s.is_active?'نشطة':'متوقفة');
+
+  const btn=document.createElement('button');
+  btn.textContent=s.is_active?'إيقاف المدرسة':'تفعيل المدرسة';
+
+  btn.onclick=async()=>{
+   btn.disabled=true;
+   const {error}=await db.from('schools')
+    .update({is_active:!s.is_active})
+    .eq('id',s.id);
+
+   if(error){
+    alert(error.message);
+    btn.disabled=false;
+    return;
+   }
+   loadSchools();
+  };
+
+  item.append(name,info,btn);
+  box.append(item);
+ });
+}
+
+
 window.login=async()=>{
  msg.textContent='جارٍ التحقق...';
  const {error}=await db.auth.signInWithPassword({
