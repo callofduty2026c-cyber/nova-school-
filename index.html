@@ -109,27 +109,47 @@ window.login=async()=>{
  if(error){msg.textContent=error.message;return;}
  await checkAdmin();
 };
-
 async function checkAdmin(){
- const {data:{user}}=await db.auth.getUser();
- if(!user)return;
+  const {data:{user}}=await db.auth.getUser();
+  if(!user)return;
 
- const {data,error}=await db
- .from('platform_owners')
- .select('user_id')
- .eq('user_id',user.id)
- .maybeSingle();
+  const {data:owner,error:ownerError}=await db
+    .from('platform_owners')
+    .select('user_id')
+    .eq('user_id',user.id)
+    .maybeSingle();
 
- if(error||!data){
-  msg.textContent='الحساب ليس مدير المنصة أو لا توجد صلاحية قراءة.';
-  return;
- }
+  if(ownerError){
+    msg.textContent='خطأ: '+ownerError.message;
+    return;
+  }
 
- document.getElementById('loginBox').hidden=true;
- document.getElementById('adminBox').hidden=false;
- loadSchools();
- msg.textContent='مرحباً بك في إدارة NOVA School';
-}
+  document.getElementById('loginBox').hidden=true;
+
+  if(owner){
+    document.getElementById('adminBox').hidden=false;
+    loadSchools();
+    msg.textContent='مرحباً بك في إدارة NOVA School';
+    return;
+  }
+
+  const {data:schools,error}=await db.rpc('nova_get_my_school');
+
+  if(error || !schools || !schools.length){
+    msg.textContent='هذا الحساب غير مرتبط بمدرسة.';
+    return;
+  }
+
+  document.getElementById('adminBox').hidden=true;
+  document.getElementById('schoolDashboard').hidden=false;
+
+  document.getElementById('mySchoolName').textContent=schools[0].school_name;
+
+  document.getElementById('mySchoolInfo').textContent=
+    schools[0].governorate+' - '+schools[0].address;
+
+  msg.textContent='مرحباً بك في إدارة مدرستك';
+  }
 
 window.createSchool=async()=>{
  const {data,error}=await db.rpc('nova_create_school',{
