@@ -140,6 +140,7 @@ window.createSchool=async()=>{
  });
  msg.textContent=error?'خطأ: '+error.message:
  'تم إنشاء المدرسة. رقمها: '+data;
+ if(!error) await loadSchools();
 };
 
 window.logout=async()=>{
