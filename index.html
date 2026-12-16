@@ -1,0 +1,64 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17152b">
+<title>NOVA School</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10111b;color:#fff;font-family:Arial,sans-serif}
+header{background:#19182c;padding:22px;border-bottom:1px solid #333}
+.logo{color:#a990ff;font-size:27px;font-weight:bold}
+header p{color:#aaa;margin:8px 0 0}
+main{padding:18px;max-width:900px;margin:auto}
+h2{font-size:21px}
+select{width:100%;padding:14px;background:#24233b;color:white;border:1px solid #49436d;border-radius:10px;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:20px}
+.card{background:#1d1c30;border:1px solid #34314e;border-radius:14px;padding:19px}
+.card span{font-size:25px}
+.card h3{margin:12px 0 5px}
+.card p{color:#aaa;font-size:13px}
+footer{text-align:center;color:#777;padding:30px}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">NOVA School</div>
+<p>منصتك الذكية لإدارة المدارس الأهلية</p>
+</header>
+<main>
+<h2>مرحباً بك في NOVA School</h2>
+<p style="color:#aaa">إدارة تعليمية متكاملة في مكان واحد</p>
+<h3>اختر نوع الحساب</h3>
+<select id="role" onchange="changeRole()">
+<option value="المدير">مدير المدرسة</option>
+<option value="المدرس">المدرس</option>
+<option value="الطالب">الطالب</option>
+<option value="ولي الأمر">ولي الأمر</option>
+<option value="المحاسب">المحاسب</option>
+</select>
+<h2 id="welcome">لوحة المدير</h2>
+<div class="grid" id="cards"></div>
+</main>
+<footer>NOVA School © 2026</footer>
+<script>
+const data={
+"المدير":[["🏫","إدارة المدرسة"],["👨‍🎓","الطلاب"],["👨‍🏫","المدرسون"],["💰","الأقساط"],["📊","التقارير"],["📅","الجداول"]],
+"المدرس":[["📚","المواد"],["📝","الامتحانات"],["⭐","الدرجات"],["📅","الحضور"],["📖","الواجبات"]],
+"الطالب":[["⭐","درجاتي"],["📅","جدولي"],["📖","واجباتي"],["📊","نتائجي"]],
+"ولي الأمر":[["👨‍👦","أبنائي"],["⭐","الدرجات"],["💰","الأقساط"],["📅","الحضور"]],
+"المحاسب":[["💰","الأقساط"],["🧾","الوصولات"],["📊","التقارير"]]
+};
+function changeRole(){
+let role=document.getElementById("role").value;
+document.getElementById("welcome").textContent="لوحة "+role;
+document.getElementById("cards").innerHTML=data[role].map(x=>
+`<div class="card"><span>${x[0]}</span><h3>${x[1]}</h3><p>قسم ${x[1]} في NOVA School</p></div>`
+).join("");
+}
+changeRole();
+</script>
+</body>
+</html>
