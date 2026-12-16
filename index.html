@@ -96,6 +96,7 @@ window.logout=async()=>{
 
 const {data:{session}}=await db.auth.getSession();
 if(session)await checkAdmin();
+ 
 </script>
 </body>
 </html>
